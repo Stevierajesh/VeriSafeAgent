@@ -9,12 +9,35 @@ from openai import OpenAI
 from utils_.utils_ import log, parse_json
 
 
+def _find_dotenv_upwards(start_dir, filename=".env", max_levels=8):
+    """Walk upward from start_dir looking for a .env file.
+
+    Anchored to this file's own location (not the process's current
+    working directory), so loading works no matter where/how the script
+    importing this module was launched from.
+    """
+    current = os.path.abspath(start_dir)
+    for _ in range(max_levels):
+        candidate = os.path.join(current, filename)
+        if os.path.isfile(candidate):
+            return candidate
+        parent = os.path.dirname(current)
+        if parent == current:
+            break
+        current = parent
+    return None
+
+
 class GPT_Model():
     def __init__(self):
-        load_dotenv(os.path.join(os.path.dirname(__file__), '../.env'))
+        env_path = _find_dotenv_upwards(os.path.dirname(os.path.abspath(__file__)))
+        if env_path:
+            # override=True so a stray empty-string OPENAI_API_KEY already
+            # present in os.environ can't shadow the real key from .env.
+            load_dotenv(env_path, override=True)
         api_key = os.environ.get("OPENAI_API_KEY")
-        if api_key is None:
-            raise ValueError("OpenAI API Key is not set. Please set the OPENAI_API_KEY environment variable.")
+        if not api_key:  # catches both None and "" (empty string)
+            raise ValueError("OpenAI API Key is not set. Please set the OPENAI_API_KEY environment variable or add it to a .env file.")
         self.client = OpenAI(api_key=api_key)
         self.model = "gpt-4o"
         self.max_retries = 3

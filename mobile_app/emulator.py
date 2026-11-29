@@ -209,6 +209,10 @@ class EmulatorGUI:
         self.combo_predicate["values"] = names
         if names:
             self.combo_predicate.current(0)
+            # current() sets the value programmatically, which does not fire
+            # <<ComboboxSelected>>. Without this the first predicate shows in
+            # the dropdown but its input fields are never built.
+            self.on_select_predicate()
 
 
     def on_select_predicate(self, event=None):
@@ -278,6 +282,7 @@ class EmulatorGUI:
     def on_add_update(self):
         pname = self.selected_predicate_name.get()
         if pname not in self.predicates_data:
+            print(f"[EmulatorGUI] Add ignored: no predicate selected ({pname!r}).")
             return
         upd = {"Predicate": pname}
         for k, w in self.predicate_entries.items():
@@ -287,17 +292,29 @@ class EmulatorGUI:
         if len(upd) > 1:
             self.pending_updates.append(upd)
             self.updates_listbox.insert(tk.END, json.dumps(upd, ensure_ascii=False))
+            print(f"[EmulatorGUI] Staged ({len(self.pending_updates)} pending): {upd}")
+        else:
+            print(f"[EmulatorGUI] Add ignored: no values entered for {pname}.")
 
 
     def on_send_update(self):
         if not self.pending_updates:
+            print("[EmulatorGUI] Send ignored: nothing staged. Click "
+                  "'Add This Predicate Update' first - the update has to appear "
+                  "in the list box before Send does anything.")
             return
         msg = {
             "type": "updateState",
             "appName": self.app_name,
             "updates": self.pending_updates
         }
-        self.sock.sendall((json.dumps(msg) + "\n").encode())
+        payload = json.dumps(msg, ensure_ascii=False)
+        try:
+            self.sock.sendall((payload + "\n").encode())
+        except Exception as e:
+            print(f"[EmulatorGUI] Send FAILED: {e}")
+            return
+        print(f"[EmulatorGUI] Sent update: {payload}")
         self.pending_updates.clear()
         self.updates_listbox.delete(0, tk.END)
 
@@ -307,7 +324,12 @@ class EmulatorGUI:
             "appName": self.app_name,
             "updates": []
         }
-        self.sock.sendall((json.dumps(msg) + "\n").encode())
+        try:
+            self.sock.sendall((json.dumps(msg) + "\n").encode())
+        except Exception as e:
+            print(f"[EmulatorGUI] Send FAILED: {e}")
+            return
+        print("[EmulatorGUI] Sent 'No Update' (empty update list).")
         self.pending_updates.clear()
         self.updates_listbox.delete(0, tk.END)
 

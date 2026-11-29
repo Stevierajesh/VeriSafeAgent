@@ -147,16 +147,68 @@ class m3aParser(Parser):
         self.views = []
 
     def tree_to_ui_elements(self, tree: ET) -> list[UIElement]:
+        # XML nodes carry no parent pointer, so build one. Needed to tell
+        # whether a node sits inside a tappable ancestor.
+        parents = {child: parent for parent in tree.iter() for child in parent}
+
+        def has_clickable_ancestor(node) -> bool:
+            current = parents.get(node)
+            while current is not None:
+                if current.get('clickable') == 'true':
+                    return True
+                current = parents.get(current)
+            return False
+
         elements = []
-        # Iterate through all nodes in the XML tree
+        by_bounds = {}
         count = 0
         for node in tree.iter():
-            # Check if node has no children (len(node) == 0) or has specific attributes
-            if len(node) == 0 or node.get('content-desc') or node.get('scrollable') == 'true':
-                ui_element = accessibility_node_to_ui_element(node, count)
-                if ui_element.bbox_pixels.area > 0:
-                    elements.append(ui_element)
-                    count += 1
+            # Leaves and described nodes are what the agent reads state from
+            # (item names, prices, stock counts).
+            informative = len(node) == 0 or node.get('content-desc')
+            # Compose puts the tap handler on a container, which has children
+            # and so would never pass the `informative` test on its own.
+            interactive = (node.get('clickable') == 'true'
+                           or node.get('long-clickable') == 'true'
+                           or node.get('scrollable') == 'true')
+            if not (informative or interactive):
+                continue
+
+            ui_element = accessibility_node_to_ui_element(node, count)
+            if ui_element.bbox_pixels is None or ui_element.bbox_pixels.area <= 0:
+                continue
+
+            # A child of a clickable container is tappable in practice: the
+            # touch falls through to the ancestor's handler. Compose reports
+            # such children as clickable="false", which hides every real
+            # target from the agent.
+            if not ui_element.is_clickable and has_clickable_ancestor(node):
+                ui_element.is_clickable = True
+
+            # A Compose container and its semantic child routinely report
+            # identical bounds. Collapse them so the agent isn't offered two
+            # indices for the same pixels.
+            twin = by_bounds.get(ui_element.bounds)
+            if twin is not None:
+                twin.text = twin.text or ui_element.text
+                twin.content_description = (twin.content_description
+                                            or ui_element.content_description)
+                twin.hint_text = twin.hint_text or ui_element.hint_text
+                twin.is_clickable = twin.is_clickable or ui_element.is_clickable
+                twin.is_long_clickable = (twin.is_long_clickable
+                                          or ui_element.is_long_clickable)
+                twin.is_scrollable = twin.is_scrollable or ui_element.is_scrollable
+                twin.is_editable = twin.is_editable or ui_element.is_editable
+                twin.is_checkable = twin.is_checkable or ui_element.is_checkable
+                # 'android.widget.Button' tells the agent more than the
+                # generic container class it is nested in.
+                if twin.class_name == 'android.view.View' and ui_element.class_name:
+                    twin.class_name = ui_element.class_name
+                continue
+
+            elements.append(ui_element)
+            by_bounds[ui_element.bounds] = ui_element
+            count += 1
         return elements
 
     def generate_ui_elements_descriptions(self, ui_elements: list[UIElement]) -> str:

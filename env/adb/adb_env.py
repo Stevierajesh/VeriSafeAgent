@@ -1,6 +1,7 @@
 import json
 import os
 import subprocess
+import time
 from typing import Tuple
 from PIL import Image
 from env.adb.adb import ADB
@@ -96,6 +97,15 @@ class adbEnv(Env):
         return annotated_screenshot, ui_elements
     
     def execute_action(self, action_type, index=None, params=None)->Tuple[bool, bool, dict]:
+        if action_type in ("click", "long_click", "input", "scroll"):
+            # get_bounds returns None for an unknown index, which crashes on
+            # .strip() below. Report it instead so the agent can retry.
+            if self.parser.find_element_by_index(index) is None:
+                log(f"No UI element with index {index} on the current screen.", "red")
+                return EnvInteractionResult(
+                    success=False,
+                    feedback=f"There is no UI element with index {index} on the current screen.")
+
         if action_type == "click":
             target_element = self.parser.find_element_by_index(index)
             target_bounds = self.parser.get_bounds(index)
@@ -148,6 +158,16 @@ class adbEnv(Env):
         elif action_type == "input":
             target_element = self.parser.find_element_by_index(index)
             target_bounds = self.parser.get_bounds(index)
+
+            # Focus the field before typing. The agent's prompt states that
+            # `input` includes clicking the target field; without the tap the
+            # text lands in whatever happens to hold focus.
+            coords = target_bounds.strip('[]').split('][')
+            x1, y1 = map(int, coords[0].split(','))
+            x2, y2 = map(int, coords[1].split(','))
+            self.adb.touch((x1 + x2) // 2, (y1 + y2) // 2)
+            time.sleep(0.5)
+
             self.adb.type(params["text"])
         elif action_type == "navigate_back":
             self.adb.press(4)

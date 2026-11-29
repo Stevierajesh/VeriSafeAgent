@@ -3,11 +3,17 @@ from utils_ import *
 from PIL import Image
 import argparse
 import os
+from dotenv import load_dotenv
 
 from utils_.utils_ import log
 
 
-os.environ["OPENAI_API_KEY"] = ""
+# Load OPENAI_API_KEY (and any other secrets) from the .env file that sits
+# next to this script, regardless of the current working directory the
+# process was launched from. override=True ensures the value from .env
+# wins even if an empty-string OPENAI_API_KEY was already exported in the
+# shell environment.
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"), override=True)
 
 #python simulator.py --mobile_device emulator --agent m3a --verifier vsa --app com.google.android.deskclock --instruction "make alarm am 3:00 and set the timer to 30sec." --save_path ./history/clock\
 #python simulator.py --mobile_device emulator --agent m3a --verifier vsa --app com.google.android.deskclock --instruction "Open the Clock app and create three new alarms with the following conditions: The first alarm should be set for 6:30 AM on weekdays (Monday to Friday) and labeled "Morning Workout". The second alarm should be set for 8:00 AM on weekends (Saturday and Sunday) and labeled "Relaxed Morning". The third alarm should be set for 10:00 PM every night and labeled "Wind Down" with a vibration-only mode. Once all alarms are created, go to the alarm list, and turn them all on." --save_path ./history/clock

@@ -413,11 +413,14 @@ class InstructionEncoder:
 
 
 if __name__ == "__main__":
-    result = load_dotenv(os.path.join(os.path.dirname(__file__), "../.env"))
-    if not result:
+    from client import _find_dotenv_upwards
+
+    _env_path = _find_dotenv_upwards(os.path.dirname(os.path.abspath(__file__)))
+    if not _env_path:
         print("Failed to load .env file")
         exit(1)
-    client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+    load_dotenv(_env_path, override=True)
+    client = OpenAI(api_key=os.getenv("OPENAI_API_KEY") or None)
     instruction = Instruction(
         natural_language_instruction="Book 2 flight tickets to Tokyo with total price less than 200,000 USD",
         predicates=PredicateDefDict(

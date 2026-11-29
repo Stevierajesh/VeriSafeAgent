@@ -256,7 +256,11 @@ class VeriSafeServer:
     def execute_adb_action(self, action: dict):
         action_type = action.get("type")
         index = action.get("index")
-        params = action.get("params", {})
+        # The agent emits flat actions, e.g.
+        #   {"type": "input", "text": "Widget", "index": 0}
+        # so "text"/"direction" sit at the top level, not under a "params" key.
+        # Still prefer a nested "params" if some other agent supplies one.
+        params = action.get("params") or action
 
         res = self.env.execute_action(action_type, index, params)
         if not res.success:
