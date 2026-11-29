@@ -5,7 +5,7 @@ import numpy as np
 from openai.types.create_embedding_response import CreateEmbeddingResponse, Usage
 from openai.types.embedding import Embedding
 
-
+load_dotenv()
 result = os.getenv("OPENAI_API_KEY")
 
 if result is None:

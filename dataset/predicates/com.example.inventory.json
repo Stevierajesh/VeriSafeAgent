@@ -1,0 +1,269 @@
+{
+    "CurrentScreen": {
+        "description": "Indicates the currently active screen or destination in the inventory management app. The app has four main screens for managing inventory items.",
+        "variables": [
+            {
+                "name": "active_screen",
+                "type": "Enum",
+                "enum_values": [
+                    "Home",
+                    "ItemEntry",
+                    "ItemDetails",
+                    "ItemEdit"
+                ]
+            }
+        ]
+    },
+    "InventoryListState": {
+        "description": "Represents the current state of the inventory list displayed on the Home screen. This includes whether the list is empty or contains items, and the total number of items in the inventory.",
+        "variables": [
+            {
+                "name": "list_status",
+                "type": "Enum",
+                "enum_values": [
+                    "Empty",
+                    "HasItems"
+                ]
+            },
+            {
+                "name": "total_item_count",
+                "type": "Number"
+            },
+            {
+                "name": "is_list_displayed",
+                "type": "Boolean"
+            }
+        ]
+    },
+    "ItemInformation": {
+        "description": "Details about a specific item in the inventory, including the item's unique identifier, name, price, and quantity in stock.",
+        "variables": [
+            {
+                "name": "item_id",
+                "type": "Number"
+            },
+            {
+                "name": "item_name",
+                "type": "Text"
+            },
+            {
+                "name": "item_price",
+                "type": "Number"
+            },
+            {
+                "name": "item_quantity",
+                "type": "Number"
+            },
+            {
+                "name": "formatted_price",
+                "type": "Text"
+            }
+        ]
+    },
+    "ItemStockStatus": {
+        "description": "Indicates the stock status of an item, determining whether the item is available for sale (in stock) or unavailable (out of stock).",
+        "variables": [
+            {
+                "name": "item_id",
+                "type": "Number"
+            },
+            {
+                "name": "stock_status",
+                "type": "Enum",
+                "enum_values": [
+                    "InStock",
+                    "OutOfStock"
+                ]
+            },
+            {
+                "name": "quantity_remaining",
+                "type": "Number"
+            }
+        ]
+    },
+    "FormValidationState": {
+        "description": "Represents the validation state of item input forms (add or edit screens). Tracks whether all required fields are filled and valid, enabling or disabling the save button.",
+        "variables": [
+            {
+                "name": "is_name_valid",
+                "type": "Boolean"
+            },
+            {
+                "name": "is_price_valid",
+                "type": "Boolean"
+            },
+            {
+                "name": "is_quantity_valid",
+                "type": "Boolean"
+            },
+            {
+                "name": "is_entry_valid",
+                "type": "Boolean"
+            },
+            {
+                "name": "save_button_enabled",
+                "type": "Boolean"
+            },
+            {
+                "name": "required_fields_message_visible",
+                "type": "Boolean"
+            }
+        ]
+    },
+    "ItemFormInputs": {
+        "description": "Current input values for the item entry or edit form, including the item name, price, and quantity being entered or edited by the user.",
+        "variables": [
+            {
+                "name": "input_item_name",
+                "type": "Text"
+            },
+            {
+                "name": "input_item_price",
+                "type": "Text"
+            },
+            {
+                "name": "input_item_quantity",
+                "type": "Text"
+            },
+            {
+                "name": "form_mode",
+                "type": "Enum",
+                "enum_values": [
+                    "Create",
+                    "Edit"
+                ]
+            }
+        ]
+    },
+    "ItemActions": {
+        "description": "Actions available for items in the inventory app, including selling (reducing quantity), editing, and deleting items. The sell action is only available when an item is in stock.",
+        "variables": [
+            {
+                "name": "item_id",
+                "type": "Number"
+            },
+            {
+                "name": "action_type",
+                "type": "Enum",
+                "enum_values": [
+                    "Add",
+                    "Edit",
+                    "Delete",
+                    "Sell",
+                    "ViewDetails"
+                ]
+            },
+            {
+                "name": "is_action_enabled",
+                "type": "Boolean"
+            }
+        ]
+    },
+    "DeleteConfirmationDialog": {
+        "description": "Represents the state of the delete confirmation dialog shown when the user attempts to delete an item. The dialog requires explicit confirmation before proceeding with deletion.",
+        "variables": [
+            {
+                "name": "is_dialog_visible",
+                "type": "Boolean"
+            },
+            {
+                "name": "dialog_title",
+                "type": "Text"
+            },
+            {
+                "name": "dialog_message",
+                "type": "Text"
+            },
+            {
+                "name": "item_to_delete_id",
+                "type": "Number"
+            }
+        ]
+    },
+    "CurrencyFormatting": {
+        "description": "Information about currency formatting applied to item prices. The app formats prices according to the device's locale and currency settings.",
+        "variables": [
+            {
+                "name": "currency_symbol",
+                "type": "Text"
+            },
+            {
+                "name": "locale",
+                "type": "Text"
+            },
+            {
+                "name": "price_format_pattern",
+                "type": "Text"
+            }
+        ]
+    },
+    "TopAppBar": {
+        "description": "Information about the top app bar displayed on each screen, including the screen title and navigation options.",
+        "variables": [
+            {
+                "name": "screen_title",
+                "type": "Text"
+            },
+            {
+                "name": "can_navigate_back",
+                "type": "Boolean"
+            },
+            {
+                "name": "back_button_visible",
+                "type": "Boolean"
+            }
+        ]
+    },
+    "FloatingActionButton": {
+        "description": "State of the floating action button displayed on certain screens. The FAB's action and visibility depend on the current screen.",
+        "variables": [
+            {
+                "name": "fab_visible",
+                "type": "Boolean"
+            },
+            {
+                "name": "fab_action",
+                "type": "Enum",
+                "enum_values": [
+                    "AddItem",
+                    "EditItem",
+                    "None"
+                ]
+            },
+            {
+                "name": "fab_icon",
+                "type": "Text"
+            }
+        ]
+    },
+    "HomeScreenLayout": {
+        "description": "Represents the layout state of the Home screen, including the display mode and content visibility of the inventory list.",
+        "variables": [
+            {
+                "name": "empty_state_message",
+                "type": "Text"
+            },
+            {
+                "name": "is_empty_state_visible",
+                "type": "Boolean"
+            },
+            {
+                "name": "list_scroll_state",
+                "type": "Enum",
+                "enum_values": [
+                    "AtTop",
+                    "Scrolling",
+                    "AtBottom"
+                ]
+            },
+            {
+                "name": "fab_scroll_behavior",
+                "type": "Enum",
+                "enum_values": [
+                    "Visible",
+                    "Hidden"
+                ]
+            }
+        ]
+    }
+}

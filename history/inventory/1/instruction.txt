@@ -1,0 +1,1 @@
+Add a new inventory item with the name 'Widget', price of 0.00, and quantity of 50 units.
