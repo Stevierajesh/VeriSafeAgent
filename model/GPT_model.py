@@ -1,4 +1,5 @@
 import os
+from dotenv import load_dotenv
 import sys
 import time
 import json
@@ -11,6 +12,10 @@ from utils_.utils_ import log, parse_json
 class GPT_Model():
     def __init__(self):
         self.client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+        if self.client is None:
+            self.client = OpenAI(api_key=load_dotenv(os.path.join(os.path.dirname(__file__), '../.env')))
+        else:
+            raise ValueError("OpenAI API Key is not set. Please set the OPENAI_API_KEY environment variable.")
         self.model = "gpt-4o"
         self.max_retries = 3
 
