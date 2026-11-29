@@ -17,20 +17,52 @@ Then clone this repo and install the required dependencies:
 ```shell
 git clone https://github.com/VeriSafeAgent/VeriSafeAgent.git
 cd VeriSafeAgent
+```
+
+### Set up a Virtual Environment
+
+It's recommended to use a virtual environment to manage dependencies:
+
+```shell
+# Create virtual environment
+python3 -m venv venv
+
+# Activate virtual environment
+# On macOS/Linux:
+source venv/bin/activate
+
+# On Windows:
+venv\Scripts\activate
+```
+
+### Install Dependencies
+
+```shell
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
 ## Configuration
 
-You need to set up your OpenAI API key to use the system. You can do this in one of two ways:
+You need to set up your OpenAI API key to use the system. You can do this in one of three ways:
 
-1. Set it as an environment variable:
+1. Using a `.env` file (recommended):
+   - Copy `.env.example` to `.env`:
+   ```shell
+   cp .env.example .env
+   ```
+   - Edit `.env` and add your OpenAI API key:
+   ```
+   OPENAI_API_KEY=your_openai_api_key_here
+   ```
+   - The system will automatically load this using `python-dotenv`
+
+2. Set it as an environment variable:
 ```shell
 export OPENAI_API_KEY="your-api-key-here"
 ```
 
-2. Or modify the `simulator.py` file to include your API key:
+3. Or modify the `simulator.py` file to include your API key:
 ```python
 os.environ["OPENAI_API_KEY"] = "your-api-key-here"
 ```
