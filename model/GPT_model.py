@@ -11,11 +11,11 @@ from utils_.utils_ import log, parse_json
 
 class GPT_Model():
     def __init__(self):
-        self.client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
-        if self.client is None:
-            self.client = OpenAI(api_key=load_dotenv(os.path.join(os.path.dirname(__file__), '../.env')))
-        else:
+        load_dotenv(os.path.join(os.path.dirname(__file__), '../.env'))
+        api_key = os.environ.get("OPENAI_API_KEY")
+        if api_key is None:
             raise ValueError("OpenAI API Key is not set. Please set the OPENAI_API_KEY environment variable.")
+        self.client = OpenAI(api_key=api_key)
         self.model = "gpt-4o"
         self.max_retries = 3
 
