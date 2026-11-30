@@ -288,7 +288,12 @@ class VeriSafeAgent:
         return feedback_str
 
     def update_predicate_by_action(self, updated_predicates: list):
-        unsatisfyed, updated_predicate = self.chc_verifier.update_predicate(updated_predicates)
+        # VeriSafeEngine.update_predicate is annotated as returning
+        # list[list[PredicateInstance]] but has no return statement, so it
+        # yields None. Unpacking two values from it raised TypeError on every
+        # call, which killed the server's client thread whenever an update
+        # arrived with no action pending.
+        self.chc_verifier.update_predicate(updated_predicates)
 
     def predicate_level_verification(self, action: str, updated_predicates: list) -> tuple[bool, str]:
         unsatisfied_after, temp_formula = self.chc_verifier.simulate_update(updated_predicates)
