@@ -4,9 +4,13 @@ This directory contains predicates files for new Android applications added to t
 
 ## Files
 
-### InventoryApp.json
+### com.example.inventory.json
 
 **Application:** Android Kotlin Compose Inventory Management App
+
+**Filename:** must match the app's package name — the loader reads
+`./dataset/predicates/{app_name}.json`. An earlier copy of this file named
+`InventoryApp.json` was never loaded and has been removed.
 
 **Repository:** `basic-android-kotlin-compose-training-inventory-app`
 
@@ -21,7 +25,7 @@ Comprehensive predicates for the Inventory Management app - a training applicati
 - **UI Components:** Top app bar, floating action button, dialogs, cards, text fields
 - **Data Formatting:** Currency formatting based on device locale
 
-**Predicate Categories (11 total):**
+**Predicate Categories (12 total):**
 
 1. **CurrentScreen** - Tracks which screen is currently active in the app
 2. **InventoryListState** - Represents the state of the item list (empty or with items)
@@ -33,9 +37,10 @@ Comprehensive predicates for the Inventory Management app - a training applicati
 8. **DeleteConfirmationDialog** - State of the delete confirmation dialog
 9. **CurrencyFormatting** - Currency formatting information
 10. **TopAppBar** - Top app bar state and navigation options
-11. **HomeScreenLayout** - Layout and content state of the Home screen
+11. **FloatingActionButton** - Visibility and action of the floating action button
+12. **HomeScreenLayout** - Layout and content state of the Home screen
 
-**Variables:** 42 total variables across 11 categories
+**Variables:** 42 total variables across 12 categories
 
 **Data Types Used:**
 - Text (descriptions, names, symbols)
