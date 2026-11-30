@@ -168,6 +168,20 @@ class adbEnv(Env):
             self.adb.touch((x1 + x2) // 2, (y1 + y2) // 2)
             time.sleep(0.5)
 
+            # `input text` appends at the cursor, so typing into a field that
+            # already holds a value concatenates rather than replaces. The
+            # agent's prompt describes `input` as setting the field, so it
+            # retries on seeing the wrong value and the field accumulates
+            # garbage ("10.025.0025.00..."), making the task unsatisfiable.
+            # Clear the existing content first: move to the end, then delete
+            # one character at a time.
+            existing = getattr(target_element, "text", None) or ""
+            if existing:
+                self.adb.press(123)  # KEYCODE_MOVE_END
+                for _ in range(len(existing) + 2):
+                    self.adb.press(67)  # KEYCODE_DEL
+                time.sleep(0.2)
+
             self.adb.type(params["text"])
         elif action_type == "navigate_back":
             self.adb.press(4)
