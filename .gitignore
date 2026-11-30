@@ -1,2 +1,19 @@
 .venv/
 .env
+
+# Compiled bytecode. 24 of these were committed upstream; they are regenerated
+# on every import and show up as spurious diffs after any run.
+__pycache__/
+*.pyc
+
+# Scratch output written by env/adb on every step, and the screenshot/dump the
+# verification server leaves in the repo root. All were committed upstream, so
+# any run dirties the working tree.
+env/adb/0.png
+env/adb/0.xml
+emulator_screenshot.png
+emulator_dump.xml
+
+# Embedding cache. Written via an atexit hook in string_similarity.py, so it is
+# touched by anything performing a Text-typed comparison.
+verisafe_agent_core/verisafe_agent_engine/verifier/.cache/
