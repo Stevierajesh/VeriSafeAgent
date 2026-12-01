@@ -97,6 +97,42 @@ existing character. Taps needed to reach the same verification state fell from
 
 ---
 
+### 8. A model refusal was indistinguishable from malformed output
+
+`GPT_model.vision_query` parsed every response with `safe_parse_json` and
+counted any failure as a parse error. gpt-4o sometimes declines M3A's prompt:
+
+```
+I'm sorry, I can't assist with that.
+```
+
+That is ordinary assistant content — `finish_reason='stop'`,
+`refusal=None`, nine completion tokens — so the API's structured refusal
+field is no help and the text simply fails to parse. Three consecutive
+failures raised, ending the run.
+
+Three live runs died this way at 5, 7 and 13 actions, and the diagnosis took
+a while because the behaviour looked stochastic: most calls in a run
+succeed. It is not. Re-sending a refused request reproduces the refusal
+exactly — three identical responses at identical `prompt_tokens`. It is
+deterministic for the request that triggers it and varies only across
+requests, which is why a larger retry budget would have changed nothing.
+
+Fixed by separating the two failure modes. `is_refusal()` identifies short
+prose containing no JSON object, and each refusal now **changes the
+request** rather than repeating it, escalating through: clarify that this is
+an automated UI test on an emulator with no people or personal data;
+restate that the response must be the JSON action object; and finally drop
+the screenshot and rely on the UI element list already present in the text
+prompt. Refusals no longer consume the parse-retry budget, and exhausting
+them raises `ModelRefusedError` rather than a misleading JSON message.
+
+The model is unchanged at `gpt-4o`, so results stay comparable with every
+earlier run.
+
+Before the fix, 0 of 3 live runs completed. After it, 4 of 4 completed; two
+hit a refusal and both recovered at the first escalation step.
+
 ## Predicate vocabulary
 
 `dataset/predicates/com.example.inventory.json` was rewritten. The original set
@@ -169,6 +205,5 @@ forever with no log output.
 `temperature=0.0, seed=42` produced different rule chains across runs, so action
 names and rule shape cannot be assumed stable between trials.
 
-**M3A has no refusal handling.** `GPT_model.vision_query` cannot distinguish a
-model refusal from malformed JSON; both count as parse failures and the third
-consecutive one raises, ending the run.
+(The missing refusal handling previously listed here has been fixed — see
+defect 8 above.)
